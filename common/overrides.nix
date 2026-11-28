@@ -12,6 +12,16 @@
           makeWrapperArgs+=(--prefix XDG_DATA_DIRS : "${final.gtk3}/share/gsettings-schemas/${final.gtk3.name}")
         '';
       });
+
+      # nixpkgs' SANE module now requires every extra backend to declare
+      # `passthru.saneBackendNames`; upstream brscan4 does not set it yet, so
+      # `hardware.sane.brscan4.enable` throws at evaluation. Drop once the
+      # package provides it (see "$out/etc/sane.d/dll.conf" -> "brother4").
+      brscan4 = prev.brscan4.overrideAttrs (old: {
+        passthru = (old.passthru or { }) // {
+          saneBackendNames = [ "brother4" ];
+        };
+      });
     })
   ];
 
