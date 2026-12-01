@@ -18,7 +18,10 @@ in
   };
   zswap = true;
   enablePrinting = true;
-  openCodeServer.enable = true;
+  openCodeServer = {
+    enable = true;
+    unsloth.enable = true;
+  };
   userName = "chanel";
   wifi = {
     enable = true;

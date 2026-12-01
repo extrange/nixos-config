@@ -143,10 +143,13 @@ in
               };
               models.current = {
                 modelID = cfg.unsloth.modelID;
-                name = "Unsloth (loaded model)";
+                name = cfg.unsloth.modelID;
                 capabilities = {
                   tools = true;
-                  input = [ "text" ];
+                  input = [
+                    "text"
+                    "image"
+                  ];
                   output = [ "text" ];
                 };
                 limit = {
