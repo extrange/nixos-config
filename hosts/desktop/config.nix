@@ -16,7 +16,10 @@ in
   allowSsh.enable = true;
   ffmpegCustom = true;
   enablePrinting = true;
-  openCodeServer.enable = true;
+  openCodeServer = {
+    enable = true;
+    unsloth.enable = true;
+  };
   remoteDesktop = true;
 
   # Force primary display to always be detected as on (for streaming)

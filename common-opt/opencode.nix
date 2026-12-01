@@ -57,11 +57,45 @@ in
       default = "opencode/go_api_keys/${config.networking.hostName}";
       description = "sops secret containing the OpenCode Go API key.";
     };
+
+    unsloth = {
+      enable = mkEnableOption "the Unsloth OpenAI-compatible provider";
+
+      baseURL = mkOption {
+        type = types.str;
+        default = "http://100.99.130.122:8888/v1";
+        description = "OpenAI-compatible endpoint of the Unsloth server.";
+      };
+
+      modelID = mkOption {
+        type = types.str;
+        default = "unsloth/Inkling-2-Mini-GGUF:UD-Q2_K_XL";
+        description = ''
+          Model ID sent to Unsloth. The empty string asks Unsloth for the model
+          that is currently loaded.
+        '';
+      };
+
+      context = mkOption {
+        type = types.int;
+        default = 107008;
+        description = "Context window of the model loaded in Unsloth.";
+      };
+
+      output = mkOption {
+        type = types.int;
+        default = 32768;
+        description = "Maximum output tokens for the model loaded in Unsloth.";
+      };
+    };
   };
 
   config = mkIf cfg.enable {
     sops.secrets."${cfg.passwordSecret}".owner = user;
     sops.secrets."${cfg.apiKeySecret}".owner = user;
+    sops.secrets."opencode/unsloth_api_key/${config.networking.hostName}" = mkIf cfg.unsloth.enable {
+      owner = user;
+    };
 
     sops.templates."opencode-web-env" = {
       path = "/run/secrets/rendered/opencode-web-env";
@@ -96,9 +130,32 @@ in
 
         settings = {
           update = "disable"; # Managed via nix
-          providers."opencode-go".settings.apiKey = "{file:${
-            config.sops.secrets."${cfg.apiKeySecret}".path
-          }}";
+          providers = {
+            "opencode-go".settings.apiKey = "{file:${config.sops.secrets."${cfg.apiKeySecret}".path}}";
+            unsloth = optionalAttrs cfg.unsloth.enable {
+              name = "Unsloth";
+              package = "@opencode/ai/providers/openai-compatible";
+              settings = {
+                baseURL = cfg.unsloth.baseURL;
+                apiKey = "{file:${
+                  config.sops.secrets."opencode/unsloth_api_key/${config.networking.hostName}".path
+                }}";
+              };
+              models.current = {
+                modelID = cfg.unsloth.modelID;
+                name = "Unsloth (loaded model)";
+                capabilities = {
+                  tools = true;
+                  input = [ "text" ];
+                  output = [ "text" ];
+                };
+                limit = {
+                  context = cfg.unsloth.context;
+                  output = cfg.unsloth.output;
+                };
+              };
+            };
+          };
         };
       };
 
