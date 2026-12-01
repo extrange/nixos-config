@@ -64,6 +64,11 @@ in
     "scanner"
   ];
 
+  # Ensure the shared folder mounted into the win11 VM exists (user-owned).
+  systemd.tmpfiles.rules = [
+    "d /home/${user}/vm-share 0755 ${user} users - -"
+  ];
+
   environment.variables.MUTTER_DEBUG_DISABLE_HW_CURSORS = 1; # fix curson not showing
 
   # Intel GPU

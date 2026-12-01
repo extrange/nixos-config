@@ -47,6 +47,14 @@
                 count = 4;
                 unit = "GiB";
               };
+              memoryBacking = {
+                source = {
+                  type = "memfd";
+                };
+                access = {
+                  mode = "shared";
+                };
+              };
               vcpu = {
                 placement = "static";
                 count = 4;
@@ -142,6 +150,23 @@
 
               devices = {
                 emulator = "/run/libvirt/nix-emulators/qemu-system-x86_64";
+
+                filesystem = {
+                  type = "mount";
+                  accessmode = "passthrough";
+                  driver = {
+                    type = "virtiofs";
+                  };
+                  binary = {
+                    path = "/run/current-system/sw/bin/virtiofsd";
+                  };
+                  source = {
+                    dir = "/home/${config.userName}/vm-share";
+                  };
+                  target = {
+                    dir = "vm-share";
+                  };
+                };
 
                 disk = [
                   {
