@@ -59,9 +59,13 @@ Further reading:
 - [Btrfs man pages on direct writes][btrfs-checksum]
 - [Btrfs storage (Proxmox)][proxmox-btrfs]
 
-## ZFS Backup + Scrub Command
+## ZFS Backup + Scrub Commands
 
-The following can be run on a local computer with the archive drive imported prior, to backup the server's snapshots as well as scrub the archive drive:
+Import the archive pool first (`sudo zpool import archive`). These commands back up the server's snapshots and scrub the archive drive.
+
+### Remote backup
+
+Run this on another computer with the archive drive attached:
 
 ```bash
 sudo bash -c "
@@ -69,6 +73,20 @@ sudo bash -c "
     --delete-target-snapshots \
     --sshkey ~/.ssh/id_ed25519 \
     server:storage/data archive/storage/data && \
+  zpool scrub -w archive && \
+  zpool status archive
+"
+```
+
+### Local backup
+
+If the archive drive is attached directly to the server, omit SSH and use the local dataset names:
+
+```bash
+sudo bash -c "
+  syncoid \
+    --delete-target-snapshots \
+    storage/data archive/storage/data && \
   zpool scrub -w archive && \
   zpool status archive
 "
