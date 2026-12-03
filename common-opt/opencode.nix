@@ -69,7 +69,7 @@ in
 
       modelID = mkOption {
         type = types.str;
-        default = "unsloth/Inkling-2-Mini-GGUF:UD-Q2_K_XL";
+        default = "unsloth/Inkling-2-Mini-GGUF";
         description = ''
           Model ID sent to Unsloth. The empty string asks Unsloth for the model
           that is currently loaded.
