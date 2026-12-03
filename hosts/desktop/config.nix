@@ -105,7 +105,7 @@ in
     home.packages = with pkgs; [
       darktable
       digikam
-      nvtopPackages.intel
+      nvtop
     ];
 
     dconf.settings =

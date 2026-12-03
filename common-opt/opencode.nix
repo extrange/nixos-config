@@ -76,6 +76,20 @@ in
         '';
       };
 
+      effort = mkOption {
+        type = types.listOf types.str;
+        default = [
+          "none"
+          "minimal"
+          "low"
+          "medium"
+          "high"
+          "xhigh"
+          "max"
+        ];
+        description = "Reasoning effort levels offered by the model.";
+      };
+
       context = mkOption {
         type = types.int;
         default = 107008;
@@ -151,6 +165,10 @@ in
                     "image"
                   ];
                   output = [ "text" ];
+                  reasoning = {
+                    supported = true;
+                    effort = cfg.unsloth.effort;
+                  };
                 };
                 limit = {
                   context = cfg.unsloth.context;
