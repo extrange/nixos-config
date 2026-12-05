@@ -92,7 +92,7 @@ in
 
       context = mkOption {
         type = types.int;
-        default = 107008;
+        default = 256000;
         description = "Context window of the model loaded in Unsloth.";
       };
 
