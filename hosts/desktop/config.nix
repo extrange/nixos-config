@@ -21,6 +21,7 @@ in
     unsloth.enable = true;
   };
   remoteDesktop = true;
+  zswap = true;
 
   # Force primary display to always be detected as on (for streaming)
   hardware.display.edid.packages = [
