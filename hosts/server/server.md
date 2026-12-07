@@ -18,15 +18,19 @@ Each volume/dataset may have:
 
 ### ZFS
 
-- Dataset properties: `atime=off`, `compression=zstd-3`
+- Dataset properties:
+  - `storage/data`: `compression=on` (lz4), `atime=on`, `relatime=on` (all inherited defaults)
+  - `cctv/cctv`: `compression=zstd`, `atime=off`, `recordsize=1M`
 
 | Pool    | Drives         | Scrub |
 | ------- | -------------- | :---: |
 | storage | 4x HDD, RAIDZ2 |  ✅   |
+| cctv    | 1x HDD         |  ❌   |
 
 | Dataset      | Snaps | Backup |
 | ------------ | :---: | :----: |
 | storage/data |  ✅   |   ✅   |
+| cctv/cctv    |  ❌   |   ❌   |
 
 _Note: RAIDZ [should not][raidz-database] be used with databases._
 
@@ -34,17 +38,17 @@ _Note: RAIDZ [should not][raidz-database] be used with databases._
 
 Mount options: `noatime,compress=zstd`
 
-| Volume | Drives         | Scrub |
-| ------ | -------------- | :---: |
-| /      | 2x SSD, mirror |  ✅   |
+| Volume | Drives             | Scrub |
+| ------ | ------------------ | :---: |
+| /      | 2x NVMe SSD, RAID1 |  ✅   |
 
-| Subvolume      | Snaps | Backup |
-| -------------- | :---: | :----: |
-| root           |  ✅   |   ✅   |
-| server         |  ✅   |   ✅   |
-| var/log        |       |        |
-| var/lib/docker |       |        |
-| nix            |       |        |
+| Subvolume      | Snaps |             Backup              |
+| -------------- | :---: | :-----------------------------: |
+| root           |  ✅   | ❌ (planned migration to NixOS) |
+| server         |  ✅   |  ❌ (planned migration to ZFS)  |
+| var/log        |       |                                 |
+| var/lib/docker |       |                                 |
+| nix            |       |                                 |
 
 #### Direct writes and checksum errors
 
