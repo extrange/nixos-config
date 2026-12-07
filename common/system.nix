@@ -336,35 +336,9 @@ in
     nix-ld.enable = true;
 
     ssh = {
-      knownHosts = {
-        # Added to /etc/ssh/ssh_known_hosts (global)
-        # Keys here are their hostnames (e.g. DNS, Tailscale MagicDNS, LAN IPs), NOT .ssh/config entries
-        # Values are the server's SSH keys (not the user's)
-        "ssh.nicholaslyz.com,server,192.168.184".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAm3fEcDvIM7cFCjB3vzBb4YctOGMpjf8X3IxRl5HhjV";
-
-        "zephyr,192.168.1.152".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIMddodnjBMJAjf9F3FuctLIWDH37bFqqvtppJvC3be0";
-
-        "alethea".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGMY/Zigo8p/1UtiiyWuBtjlXui0gu36S2JbXcKaoqNt";
-
-        "io,io.icybat.com".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGfBBMyq3DxGMNhr1IEPYZfdLM3TeCA+bQUeUc5X9nQM";
-
-        "ssh.icybat.com".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHEn/IvLVDjLJCIhAs8jPOhFUeE+T6gIxKXVpL2o/sMo";
-
-        "chanel-server.tail14cd7.ts.net".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIATcbSmh4g3C4c+CDd0X8iIRaJjq9cf6nVu9mpo2lSN8";
-
-        # Chanel's VM
-        "vm,vm.tail14cd7.ts.net".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN2evtqBRA3SAdaezg59SRFz2bnvNC8cM+Imbv+Trq0/";
-
-        "github.com".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-      };
+      # Added to /etc/ssh/ssh_known_hosts (global)
+      # Keys are the servers' HOST keys (not their users' keys).
+      knownHosts = lib.mapAttrs (_: publicKey: { inherit publicKey; }) config.sshKeys.hostKeys;
 
       # Added to /etc/ssh/ssh_config (used by root and all users)
       #
