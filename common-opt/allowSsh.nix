@@ -31,8 +31,6 @@ in
         "user@laptop".key = "AAAAC3NzaC1lZDI1NTE5AAAAIN3RCwHWzK/gKI8Lplk/qoaoJemh8h/op5Oe7/IXepWK";
         "user@desktop".key = "AAAAC3NzaC1lZDI1NTE5AAAAIGyJ0LttXH9j3Ql7J1ccJbhLWdYhYn24qR6a8ur72hVi";
         "user@server".key = "AAAAC3NzaC1lZDI1NTE5AAAAIEZXrm0AXgoOcJWckgr/ZgYVdHKrJHJg5G52bIx6zc4b";
-        "user@zephyr".key = "AAAAC3NzaC1lZDI1NTE5AAAAIOreujIuA7XmkluU/U8r2Zjjx+Mv1nprYEFXRLj1rwM5";
-        "user@alethea".key = "AAAAC3NzaC1lZDI1NTE5AAAAIAVekt8BuiMIgPHlhZorZ+GJfB1TZ7rheUk+07tm6iUc";
       };
     };
   };
