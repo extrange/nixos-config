@@ -85,11 +85,6 @@ in
   #   "xe.force_probe=*"
   # ];
 
-  boot.kernelParams = [
-    "i915.enable_dc=0" # disable display C-states / DC9 — top suspect on MTL
-    # "drm_kms_helper.poll=1"       # re-probe connectors every 10s even without an HPD edge
-  ];
-
   # Allow this host to redirect its USB devices to VMs
   virtualisation.spiceUSBRedirection.enable = true;
 
