@@ -24,11 +24,26 @@ let
 
       # Toggle the connector to synthesize the hotplug edge the forced-on
       # connector suppresses, so mutter re-runs modeset + link training.
+      # The sysfs status file only accepts on/off/detect: "off" synthesizes
+      # the disconnect, and "on" (not "detect") synthesizes the reconnect
+      # while keeping the connector forced-on — "detect" clears the force
+      # (DRM_FORCE_UNSPECIFIED), so the next monitor power-off drops the
+      # output entirely and Sunshine/GRD lose their only monitor.
       reprobe() {
-        echo "re-probing DP-1 (forced disconnect + detect)"
-        echo disconnected > "$STATUS" || true
+        echo "re-probing DP-1 (forced off + on)"
+        echo off > "$STATUS" || true
         sleep 2
-        echo detect > "$STATUS" || true
+        echo on > "$STATUS" || true
+      }
+
+      # Re-assert the forced-on connector (the firmware EDID still provides
+      # modes with the sink asleep) so streaming keeps a monitor to capture
+      # even while the panel is unreachable.
+      ensure_forced_on() {
+        if [ "$(cat "$STATUS" 2>/dev/null)" != connected ]; then
+          echo "DP-1 not connected — forcing on"
+          echo on > "$STATUS" || true
+        fi
       }
 
       # prints: on | off | unreachable
@@ -119,6 +134,7 @@ let
             echo "monitor on but recovery rate-limited (aux=$aux)"
           fi
         fi
+        ensure_forced_on
         prev=$cur
         prev_aux=$aux
       done
