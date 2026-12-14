@@ -35,8 +35,6 @@ in
   hardware.display.outputs."DP-1".edid = "p2715q.bin";
   hardware.display.outputs."DP-1".mode = "e"; # Force always on
 
-  boot.kernelParams = [ "drm_kms_helper.poll=1" ];
-
   services = {
     sunshine = {
       enable = true;
