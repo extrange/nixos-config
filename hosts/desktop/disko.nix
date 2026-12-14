@@ -35,7 +35,7 @@
                   };
                   "/swap" = {
                     mountpoint = "/swap";
-                    swap.swapfile.size = "16G";
+                    swap.swapfile.size = "32G"; # Fixes OOM problems on 16GB RAM (firefox?)
                   };
                 };
                 mountpoint = "/mnt/system-root";
