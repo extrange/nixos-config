@@ -34,6 +34,8 @@ in
   # Pin the primary monitor's EDID to the DP connector
   hardware.display.outputs."DP-1".edid = "p2715q.bin";
   hardware.display.outputs."DP-1".mode = "e"; # Force always on
+  # Forcing DP-1 on suppresses the hotplug edge that would re-train the link
+  # after the P2715Q powers back on; dp1-monitor-reprobe.nix forces a modeset.
 
   services = {
     sunshine = {
