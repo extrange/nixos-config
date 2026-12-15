@@ -9,7 +9,8 @@ let
   # Early P2715Q DP firmware (2014 A01) does not re-sync after the monitor
   # power-cycles; a full modeset re-runs DP link training. DP-1 is pinned on
   # for Sunshine (`video=DP-1:e`), suppressing the normal hotplug edge, so
-  # watch DDC state and force a modeset when it returns. User service because
+  # listen for the monitor's USB hub reappearing (it powers off with the
+  # monitor) and force a modeset when it returns. User service because
   # Mutter's display API is session-only.
   watch = pkgs.writeShellApplication {
     name = "dp1-monitor-reprobe";
@@ -19,6 +20,7 @@ let
       gawk
       gnome-randr
       gnugrep
+      systemd # provides udevadm
     ];
     text = ''
       log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
@@ -138,6 +140,17 @@ let
         return "$ok"
       }
 
+      # After a power-on event, confirm over DDC (bounded, only around the
+      # event) that the monitor finished waking before forcing a modeset.
+      wait_on() {
+        local _
+        for _ in $(seq 1 15); do
+          [ "$(power_state)" = on ] && return 0
+          sleep 2
+        done
+        return 1
+      }
+
       last_recover=-999
 
       recover() {
@@ -177,37 +190,44 @@ let
         exit 0
       fi
 
-      log "watching $CONN (DDC bus $BUS)"
-      prev=""
-      for _ in 1 2 3 4; do
-        prev=$(power_state)
-        [ "$prev" = on ] && break
-        sleep 5
-      done
-      log "initial monitor power state: $prev"
+      # The P2715Q's USB hub (SMSC 0424:2134) drops off the bus when the
+      # monitor powers down and enumerates again at startup, so its `add`
+      # uevent is a power-on signal. Block on udev events instead of polling.
+      is_hub_add() {
+        local block="$1"
+        printf '%s\n' "$block" | grep -qx 'ACTION=add' \
+          && printf '%s\n' "$block" | grep -qx 'DEVTYPE=usb_device' \
+          && printf '%s\n' "$block" | grep -qx 'PRODUCT=424/2134/6080'
+      }
 
-      while true; do
-        sleep 5
-        refresh_paths || continue
-        cur=$(power_state)
+      log "listening for P2715Q power-on (USB hub 0424:2134) on $CONN"
 
-        if [ "$cur" != "$prev" ]; then
-          log "monitor power: $prev -> $cur"
+      block=""
+      stdbuf -oL -eL udevadm monitor --kernel --property \
+        --subsystem-match=usb 2>/dev/null | while IFS= read -r line; do
+        if [ -n "$line" ]; then
+          printf -v block '%s\n%s' "$block" "$line"
+          continue
         fi
 
-        # Only act on an off/unreachable -> on edge, and rate-limit so a
-        # flapping DDC line cannot turn into an endless modeset loop.
-        if [ "$cur" = on ] && [ "$prev" != on ] \
-          && [ $((SECONDS - last_recover)) -ge 60 ]; then
-          # Let the monitor finish its own power-on sequence first.
-          sleep 5
-          if [ "$(power_state)" = on ]; then
-            recover || true
-            cur=$(power_state)
+        # Blank line ends one uevent block.
+        if is_hub_add "$block"; then
+          # Rate-limit: a power cycle can emit several hub events.
+          if [ $((SECONDS - last_recover)) -lt 60 ]; then
+            log "ignoring duplicate power-on event"
+          else
+            log "detected P2715Q power-on (USB hub added)"
+            # Give the panel a moment to finish its power-on sequence.
+            sleep 5
+            if wait_on; then
+              recover || true
+            else
+              log "monitor not answering DDC after power-on; skipping modeset"
+              last_recover=$SECONDS
+            fi
           fi
         fi
-
-        prev=$cur
+        block=""
       done
     '';
   };
