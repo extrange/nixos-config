@@ -123,11 +123,11 @@ in
             "--hostname"
             # The desktop app's local connection expects the server on localhost.
             # Remote clients use the host's Tailscale IP or MagicDNS name.
-            # "::" binds dual-stack: with "0.0.0.0" the server is IPv4-only, and
-            # Electron's renderer resolving localhost to ::1 gets connection
-            # refused (event-stream "Transport: Failed to fetch" loop) while
-            # other clients silently fall back to 127.0.0.1.
-            "::"
+            # Keep this "0.0.0.0": the desktop app only injects its auth header
+            # for http://127.0.0.1/* and http://localhost/* requests, and it
+            # rewrites 0.0.0.0 to 127.0.0.1 but not [::], so binding to "::"
+            # makes every renderer request get 401 (anomalyco/opencode#51075).
+            "0.0.0.0"
             "--port"
             (toString cfg.port)
           ];
