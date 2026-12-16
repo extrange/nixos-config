@@ -30,6 +30,7 @@ in
         llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode2-desktop
         moonlight-qt
         mpv # required for smplayer
+        nautilus-python # enable 'Open in Ghostty' in Nautilus
         obs-studio
         obsidian
         pdfarranger
