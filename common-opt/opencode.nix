@@ -58,48 +58,40 @@ in
       description = "sops secret containing the OpenCode Go API key.";
     };
 
-    unsloth = {
-      enable = mkEnableOption "the Unsloth OpenAI-compatible provider";
-
+    basalt = {
       baseURL = mkOption {
         type = types.str;
-        default = "http://100.99.130.122:8888/v1";
-        description = "OpenAI-compatible endpoint of the Unsloth server.";
+        default = "http://100.99.130.122:8080/v1";
+        description = "OpenAI-compatible endpoint of the Basalt server.";
       };
 
       modelID = mkOption {
         type = types.str;
-        default = "fast";
-        description = ''
-          Model ID sent to Unsloth. The empty string asks Unsloth for the model
-          that is currently loaded.
-        '';
+        default = "Qwen4-35B-A3B UD-IQ4_XS";
+        description = "Model ID sent to Basalt.";
       };
 
       effort = mkOption {
         type = types.listOf types.str;
         default = [
           "none"
-          "minimal"
           "low"
-          "medium"
           "high"
           "xhigh"
-          "max"
         ];
         description = "Reasoning effort levels offered by the model.";
       };
 
       context = mkOption {
         type = types.int;
-        default = 256000;
-        description = "Context window of the model loaded in Unsloth.";
+        default = 524288;
+        description = "Context window of the model loaded in Basalt.";
       };
 
       output = mkOption {
         type = types.int;
-        default = 32768;
-        description = "Maximum output tokens for the model loaded in Unsloth.";
+        default = 262144;
+        description = "Maximum output tokens for the model loaded in Basalt.";
       };
     };
   };
@@ -107,10 +99,6 @@ in
   config = mkIf cfg.enable {
     sops.secrets."${cfg.passwordSecret}".owner = user;
     sops.secrets."${cfg.apiKeySecret}".owner = user;
-    sops.secrets."opencode/unsloth_api_key/${config.networking.hostName}" = mkIf cfg.unsloth.enable {
-      owner = user;
-    };
-
     sops.templates."opencode-web-env" = {
       path = "/run/secrets/rendered/opencode-web-env";
       owner = user;
@@ -135,7 +123,11 @@ in
             "--hostname"
             # The desktop app's local connection expects the server on localhost.
             # Remote clients use the host's Tailscale IP or MagicDNS name.
-            "0.0.0.0"
+            # "::" binds dual-stack: with "0.0.0.0" the server is IPv4-only, and
+            # Electron's renderer resolving localhost to ::1 gets connection
+            # refused (event-stream "Transport: Failed to fetch" loop) while
+            # other clients silently fall back to 127.0.0.1.
+            "::"
             "--port"
             (toString cfg.port)
           ];
@@ -146,18 +138,18 @@ in
           update = "disable"; # Managed via nix
           providers = {
             "opencode-go".settings.apiKey = "{file:${config.sops.secrets."${cfg.apiKeySecret}".path}}";
-            unsloth = optionalAttrs cfg.unsloth.enable {
-              name = "Unsloth";
+            basalt = optionalAttrs cfg.basalt.enable {
+              name = "Basalt";
               package = "@opencode/ai/providers/openai-compatible";
+              # Basalt is served without an API key, so no apiKey is sent.
+              # Sampling also stays server-side: OpenCode sends no temperature,
+              # top_p or top_k unless told to, so Basalt's defaults apply.
               settings = {
-                baseURL = cfg.unsloth.baseURL;
-                apiKey = "{file:${
-                  config.sops.secrets."opencode/unsloth_api_key/${config.networking.hostName}".path
-                }}";
+                baseURL = cfg.basalt.baseURL;
               };
               models.current = {
-                modelID = cfg.unsloth.modelID;
-                name = cfg.unsloth.modelID;
+                modelID = cfg.basalt.modelID;
+                name = cfg.basalt.modelID;
                 capabilities = {
                   tools = true;
                   input = [
@@ -167,12 +159,12 @@ in
                   output = [ "text" ];
                   reasoning = {
                     supported = true;
-                    effort = cfg.unsloth.effort;
+                    effort = cfg.basalt.effort;
                   };
                 };
                 limit = {
-                  context = cfg.unsloth.context;
-                  output = cfg.unsloth.output;
+                  context = cfg.basalt.context;
+                  output = cfg.basalt.output;
                 };
               };
             };

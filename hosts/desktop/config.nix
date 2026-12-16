@@ -16,10 +16,7 @@ in
   allowSsh.enable = true;
   ffmpegCustom = true;
   enablePrinting = true;
-  openCodeServer = {
-    enable = true;
-    unsloth.enable = true;
-  };
+  openCodeServer.enable = true;
   remoteDesktop = true;
   zswap = true;
 
