@@ -138,7 +138,7 @@ in
           update = "disable"; # Managed via nix
           providers = {
             "opencode-go".settings.apiKey = "{file:${config.sops.secrets."${cfg.apiKeySecret}".path}}";
-            basalt = optionalAttrs cfg.basalt.enable {
+            basalt = {
               name = "Basalt";
               package = "@opencode/ai/providers/openai-compatible";
               # Basalt is served without an API key, so no apiKey is sent.
@@ -149,7 +149,7 @@ in
               };
               models.current = {
                 modelID = cfg.basalt.modelID;
-                name = cfg.basalt.modelID;
+                name = "(Local) ${cfg.basalt.modelID}";
                 capabilities = {
                   tools = true;
                   input = [
