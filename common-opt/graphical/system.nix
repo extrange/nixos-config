@@ -28,6 +28,13 @@ in
     # To get around issues with the keyring locked after autologin, use a blank keyring password
     services.gnome.gnome-keyring.enable = true;
 
+    # Loader for Python Nautilus extensions (e.g. Ghostty's "Open in Ghostty").
+    # Must be a system package: Nautilus searches NAUTILUS_4_EXTENSION_DIR,
+    # which points at the system path, not the Home Manager profile.
+    environment.systemPackages = with pkgs; [
+      nautilus-python
+    ];
+
     environment.gnome.excludePackages = with pkgs; [
       epiphany # browser
       geary # mail reader
