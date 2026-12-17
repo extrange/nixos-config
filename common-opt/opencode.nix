@@ -67,7 +67,7 @@ in
 
       modelID = mkOption {
         type = types.str;
-        default = "Qwen4-35B-A3B UD-IQ4_XS";
+        default = "Qwen4-35B-A3B UD-IQ4_XS BF16ple";
         description = "Model ID sent to Basalt.";
       };
 
