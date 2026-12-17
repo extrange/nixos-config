@@ -48,7 +48,9 @@ in
       enable = true;
       journaldAccess = true;
       settings = {
-        acknowledgements = true;
+        acknowledgements = {
+          enabled = true;
+        };
         data_dir = "/var/lib/vector";
 
         sources.journald = {
