@@ -149,7 +149,7 @@ in
               };
               models.current = {
                 modelID = cfg.basalt.modelID;
-                name = "(Local) ${cfg.basalt.modelID}";
+                name = cfg.basalt.modelID;
                 capabilities = {
                   tools = true;
                   input = [
