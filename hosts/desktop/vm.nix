@@ -306,6 +306,26 @@
                   }
                 ];
 
+                # Fujitsu ScanSnap S1300i (04c5:128d): always hand this USB
+                # device to the guest instead of redirecting it manually over
+                # SPICE. While win11 is off, the scanner stays with the host.
+                # IDs are decimal because this Nix build rejects 0x literals.
+                hostdev = [
+                  {
+                    mode = "subsystem";
+                    type = "usb";
+                    managed = true; # let libvirt unbind/rebind the host driver
+                    source = {
+                      vendor = {
+                        id = 1221; # 0x04c5 (Fujitsu)
+                      };
+                      product = {
+                        id = 4749; # 0x128d (ScanSnap S1300i)
+                      };
+                    };
+                  }
+                ];
+
                 interface = [
                   {
                     type = "network";
