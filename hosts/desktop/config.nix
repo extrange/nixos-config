@@ -20,6 +20,9 @@ in
   remoteDesktop = true;
   zswap = true;
 
+  # Enable the kernel module and zpool/zfs tooling so ZFS pools can be imported and mounted.
+  boot.supportedFilesystems.zfs = true;
+
   # Force primary display to always be detected as on (for streaming)
   hardware.display.edid.packages = [
     (pkgs.runCommandLocal "edid-p2715q" { } ''
