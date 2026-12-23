@@ -111,6 +111,34 @@ in
     # Only expose the server over Tailscale; the password is the second layer.
     networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ cfg.port ];
 
+    # The desktop app downloads its CEF browser engine at runtime, outside Nix
+    # packaging, so nix-ld must supply the shared libraries it links against.
+    # The nix-ld module defines its default list at normal priority, so this
+    # plain list definition is merged with it.
+    programs.nix-ld.libraries = with pkgs; [
+      alsa-lib
+      at-spi2-atk
+      at-spi2-core
+      atk
+      cairo
+      cups
+      dbus
+      expat
+      glib
+      libgbm
+      libX11
+      libxcb
+      libXcomposite
+      libXdamage
+      libXext
+      libXfixes
+      libXrandr
+      libxkbcommon
+      nspr
+      nss
+      pango
+    ];
+
     home-manager.users."${user}" = {
       programs.opencode = {
         enable = true;
