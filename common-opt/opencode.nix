@@ -58,24 +58,24 @@ in
       description = "sops secret containing the OpenCode Go API key.";
     };
 
-    basalt = {
+    zephyr = {
       baseURL = mkOption {
         type = types.str;
         default = "http://100.99.130.122:8080/v1";
-        description = "OpenAI-compatible endpoint of the Basalt server.";
+        description = "OpenAI-compatible endpoint of the `zephyr` server.";
       };
 
       modelID = mkOption {
         type = types.str;
         default = "local";
-        description = "Model ID sent to Basalt.";
+        description = "Model ID";
       };
 
       effort = mkOption {
         type = types.listOf types.str;
         default = [
-          "none"
           "low"
+          "medium"
           "high"
           "xhigh"
         ];
@@ -84,14 +84,14 @@ in
 
       context = mkOption {
         type = types.int;
-        default = 524288;
-        description = "Context window of the model loaded in Basalt.";
+        default = 262144;
+        description = "Context window of the model.";
       };
 
       output = mkOption {
         type = types.int;
-        default = 262144;
-        description = "Maximum output tokens for the model loaded in Basalt.";
+        default = 32768;
+        description = "Maximum output tokens for the model.";
       };
     };
   };
@@ -166,18 +166,15 @@ in
           update = "disable"; # Managed via nix
           providers = {
             "opencode-go".settings.apiKey = "{file:${config.sops.secrets."${cfg.apiKeySecret}".path}}";
-            basalt = {
-              name = "Basalt";
+            zephyr = {
+              name = "zephyr";
               package = "@opencode/ai/providers/openai-compatible";
-              # Basalt is served without an API key, so no apiKey is sent.
-              # Sampling also stays server-side: OpenCode sends no temperature,
-              # top_p or top_k unless told to, so Basalt's defaults apply.
               settings = {
-                baseURL = cfg.basalt.baseURL;
+                baseURL = cfg.zephyr.baseURL;
               };
               models.current = {
-                modelID = cfg.basalt.modelID;
-                name = cfg.basalt.modelID;
+                modelID = cfg.zephyr.modelID;
+                name = cfg.zephyr.modelID;
                 capabilities = {
                   tools = true;
                   input = [
@@ -187,12 +184,12 @@ in
                   output = [ "text" ];
                   reasoning = {
                     supported = true;
-                    effort = cfg.basalt.effort;
+                    effort = cfg.zephyr.effort;
                   };
                 };
                 limit = {
-                  context = cfg.basalt.context;
-                  output = cfg.basalt.output;
+                  context = cfg.zephyr.context;
+                  output = cfg.zephyr.output;
                 };
               };
             };
