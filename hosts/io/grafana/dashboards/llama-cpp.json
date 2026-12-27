@@ -18,156 +18,156 @@
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "llama.cpp server",
+      "tooltip": "Open the llama.cpp web UI",
+      "type": "link",
+      "url": "http://atlas:8080"
+    }
+  ],
   "panels": [
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 8,
-        "x": 0,
-        "y": 0
-      },
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 3, "x": 0, "y": 0},
       "id": 1,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
       },
       "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "llamacpp:predicted_tokens_seconds",
-          "legendFormat": "tokens/s",
-          "range": true,
-          "refId": "A"
-        }
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:prompt_tokens_seconds", "legendFormat": "prefill", "range": true, "refId": "A"}
       ],
-      "title": "Generation throughput",
+      "title": "Prefill tok/s",
       "type": "stat"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 8,
-        "x": 8,
-        "y": 0
-      },
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 3, "x": 3, "y": 0},
       "id": 2,
       "options": {
         "colorMode": "value",
         "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
       },
       "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "llamacpp:requests_processing",
-          "legendFormat": "processing",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "llamacpp:requests_deferred",
-          "legendFormat": "deferred",
-          "range": true,
-          "refId": "B"
-        }
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:predicted_tokens_seconds", "legendFormat": "decode", "range": true, "refId": "A"}
       ],
-      "title": "Requests",
+      "title": "Decode tok/s",
       "type": "stat"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 8,
-        "x": 16,
-        "y": 0
-      },
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "percent"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 3, "x": 6, "y": 0},
       "id": 3,
       "options": {
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "auto",
         "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
           "editorMode": "code",
-          "expr": "llamacpp:n_tokens_max",
-          "legendFormat": "max tokens",
+          "expr": "100 * rate(llamacpp:prompt_tokens_cached_total[$__rate_interval]) / clamp_min(rate(llamacpp:prompt_tokens_cached_total[$__rate_interval]) + rate(llamacpp:prompt_tokens_total[$__rate_interval]), 1e-9)",
+          "legendFormat": "cached",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Prompt cache hit",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "percent"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 3, "x": 9, "y": 0},
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+          "editorMode": "code",
+          "expr": "100 * rate(llamacpp:spec_decode_num_accepted_tokens_total[$__rate_interval]) / clamp_min(rate(llamacpp:spec_decode_num_draft_tokens_total[$__rate_interval]), 1e-9)",
+          "legendFormat": "acceptance",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "MTP acceptance",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "ms"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 3, "x": 12, "y": 0},
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+          "editorMode": "code",
+          "expr": "1000 * rate(llamacpp:tokens_predicted_seconds_total[$__rate_interval]) / clamp_min(rate(llamacpp:tokens_predicted_total[$__rate_interval]), 1e-9)",
+          "legendFormat": "ms/token",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Decode ms/token",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 0, "unit": "percent"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 3, "x": 15, "y": 0},
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+          "editorMode": "code",
+          "expr": "100 * llamacpp:n_tokens_max / 262144",
+          "legendFormat": "% of 256k",
           "range": true,
           "refId": "A"
         }
@@ -176,344 +176,501 @@
       "type": "stat"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 4
-      },
-      "id": 4,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "llamacpp:prompt_tokens_seconds",
-          "legendFormat": "prompt",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "llamacpp:predicted_tokens_seconds",
-          "legendFormat": "generate",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Throughput (tokens/s)",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 4
-      },
-      "id": 5,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "rate(llamacpp:prompt_tokens_total[5m])",
-          "legendFormat": "prompt",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "rate(llamacpp:tokens_predicted_total[5m])",
-          "legendFormat": "generate",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Token rate (tokens/s)",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 12
-      },
-      "id": 6,
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "llamacpp:requests_processing",
-          "legendFormat": "processing",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "llamacpp:requests_deferred",
-          "legendFormat": "deferred",
-          "range": true,
-          "refId": "B"
-        }
-      ],
-      "title": "Requests",
-      "type": "timeseries"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 12
-      },
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 0, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 3, "x": 18, "y": 0},
       "id": 7,
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value_and_name"
       },
       "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "100 * rate(llamacpp:spec_decode_num_accepted_tokens_total[5m]) / clamp_min(rate(llamacpp:spec_decode_num_draft_tokens_total[5m]), 1e-9)",
-          "legendFormat": "acceptance",
-          "range": true,
-          "refId": "A"
-        }
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:requests_processing", "legendFormat": "processing", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:requests_deferred", "legendFormat": "deferred", "range": true, "refId": "B"}
       ],
-      "title": "Speculative decoding acceptance",
-      "type": "timeseries"
+      "title": "Requests",
+      "type": "stat"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
       "fieldConfig": {
         "defaults": {
+          "mappings": [
+            {"options": {"0": {"color": "red", "index": 0, "text": "DOWN"}, "1": {"color": "green", "index": 1, "text": "UP"}}, "type": "value"}
+          ],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]},
           "unit": "short"
         },
         "overrides": []
       },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 20
-      },
+      "gridPos": {"h": 5, "w": 3, "x": 21, "y": 0},
       "id": 8,
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "value"
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "up{job=\"llama-cpp\"}", "legendFormat": "scrape", "range": true, "refId": "A"}
+      ],
+      "title": "Scrape status",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 5},
+      "id": 9,
+      "panels": [],
+      "title": "Prefill",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+      "id": 10,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_tokens_total[$__rate_interval])", "legendFormat": "new tokens/s", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_tokens_cached_total[$__rate_interval])", "legendFormat": "cached tokens/s", "range": true, "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:prompt_tokens_seconds", "legendFormat": "avg prefill tok/s", "range": true, "refId": "C"}
+      ],
+      "title": "Prefill throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+      "id": 11,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:prompt_tokens_seconds", "legendFormat": "prefill", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:predicted_tokens_seconds", "legendFormat": "decode", "range": true, "refId": "B"}
+      ],
+      "title": "Prefill vs decode throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "ms"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 14},
+      "id": 12,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
       },
       "targets": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
           "editorMode": "code",
-          "expr": "rate(llamacpp:spec_decode_num_draft_tokens_total[5m])",
-          "legendFormat": "draft",
+          "expr": "1000 * rate(llamacpp:prompt_seconds_total[$__rate_interval]) / clamp_min(rate(llamacpp:prompt_tokens_total[$__rate_interval]), 1e-9)",
+          "legendFormat": "ms/new prompt token",
           "range": true,
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "rate(llamacpp:spec_decode_num_accepted_tokens_total[5m])",
-          "legendFormat": "accepted",
-          "range": true,
-          "refId": "B"
         }
+      ],
+      "title": "Prefill time per token",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "percent"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 14},
+      "id": 13,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+          "editorMode": "code",
+          "expr": "100 * rate(llamacpp:prompt_tokens_cached_total[$__rate_interval]) / clamp_min(rate(llamacpp:prompt_tokens_cached_total[$__rate_interval]) + rate(llamacpp:prompt_tokens_total[$__rate_interval]), 1e-9)",
+          "legendFormat": "cache hit %",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Prompt cache hit ratio",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 22},
+      "id": 14,
+      "panels": [],
+      "title": "Decode",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 23},
+      "id": 15,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:predicted_tokens_seconds", "legendFormat": "avg decode tok/s", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:tokens_predicted_total[$__rate_interval])", "legendFormat": "recent tok/s", "range": true, "refId": "B"}
+      ],
+      "title": "Decode throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "ms"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 23},
+      "id": 16,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+          "editorMode": "code",
+          "expr": "1000 * rate(llamacpp:tokens_predicted_seconds_total[$__rate_interval]) / clamp_min(rate(llamacpp:tokens_predicted_total[$__rate_interval]), 1e-9)",
+          "legendFormat": "ms/token",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Decode time per token",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 0, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 31},
+      "id": 17,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:tokens_predicted_total[$__rate_interval]) * 60", "legendFormat": "tokens/min", "range": true, "refId": "A"}
+      ],
+      "title": "Generated tokens per minute",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 2, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 31},
+      "id": 18,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:n_decode_total[$__rate_interval])", "legendFormat": "decode calls/s", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:n_busy_slots_per_decode", "legendFormat": "busy slots/decode", "range": true, "refId": "B"}
+      ],
+      "title": "Decode calls and busy slots",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 39},
+      "id": 19,
+      "panels": [],
+      "title": "Speculative decoding",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "percent"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 40},
+      "id": 20,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+          "editorMode": "code",
+          "expr": "100 * rate(llamacpp:spec_decode_num_accepted_tokens_total[$__rate_interval]) / clamp_min(rate(llamacpp:spec_decode_num_draft_tokens_total[$__rate_interval]), 1e-9)",
+          "legendFormat": "accepted / drafted",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "MTP acceptance rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 2, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 40},
+      "id": 21,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+          "editorMode": "code",
+          "expr": "rate(llamacpp:spec_decode_num_accepted_tokens_total[$__rate_interval]) / clamp_min(rate(llamacpp:spec_decode_num_drafts_total[$__rate_interval]), 1e-9)",
+          "legendFormat": "tokens / draft",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Mean accepted length",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 40},
+      "id": 22,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:spec_decode_num_draft_tokens_total[$__rate_interval])", "legendFormat": "draft tokens/s", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:spec_decode_num_accepted_tokens_total[$__rate_interval])", "legendFormat": "accepted tokens/s", "range": true, "refId": "B"}
       ],
       "title": "Speculative tokens/s",
       "type": "timeseries"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "edzyobdoyzzeoa"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 20
-      },
-      "id": 9,
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "percent"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 48},
+      "id": 23,
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
       },
       "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "rate(llamacpp:n_decode_total[5m])",
-          "legendFormat": "decode calls/s",
-          "range": true,
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "edzyobdoyzzeoa"
-          },
-          "editorMode": "code",
-          "expr": "llamacpp:n_busy_slots_per_decode",
-          "legendFormat": "busy slots/decode",
-          "range": true,
-          "refId": "B"
-        }
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "100 * rate(llamacpp:spec_decode_num_accepted_tokens_per_pos_total{position=\"0\"}[$__rate_interval]) / clamp_min(rate(llamacpp:spec_decode_num_drafts_total[$__rate_interval]), 1e-9)", "legendFormat": "position 0", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "100 * rate(llamacpp:spec_decode_num_accepted_tokens_per_pos_total{position=\"1\"}[$__rate_interval]) / clamp_min(rate(llamacpp:spec_decode_num_drafts_total[$__rate_interval]), 1e-9)", "legendFormat": "position 1", "range": true, "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "100 * rate(llamacpp:spec_decode_num_accepted_tokens_per_pos_total{position=\"2\"}[$__rate_interval]) / clamp_min(rate(llamacpp:spec_decode_num_drafts_total[$__rate_interval]), 1e-9)", "legendFormat": "position 2", "range": true, "refId": "C"}
       ],
-      "title": "Decode activity",
+      "title": "Acceptance by draft position",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 2, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 48},
+      "id": 24,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:spec_decode_num_drafts_total[$__rate_interval])", "legendFormat": "verification steps/s", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:spec_decode_num_draft_tokens_total[$__rate_interval])", "legendFormat": "draft tokens/s", "range": true, "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:spec_decode_num_accepted_tokens_total[$__rate_interval])", "legendFormat": "accepted tokens/s", "range": true, "refId": "C"}
+      ],
+      "title": "Speculative verification activity",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 56},
+      "id": 25,
+      "panels": [],
+      "title": "Requests, context and KV",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 0, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 57},
+      "id": 26,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:requests_processing", "legendFormat": "processing", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:requests_deferred", "legendFormat": "deferred", "range": true, "refId": "B"}
+      ],
+      "title": "Requests",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 0, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 57},
+      "id": 27,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:n_tokens_max", "legendFormat": "max observed", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "vector(262144)", "legendFormat": "256k limit", "range": true, "refId": "B"}
+      ],
+      "title": "Context high watermark (tokens)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 2, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 65},
+      "id": 28,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:kv_preemptions_total[$__rate_interval])", "legendFormat": "preemptions/s", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:kv_preempted_tokens_total[$__rate_interval])", "legendFormat": "preempted tokens/s", "range": true, "refId": "B"}
+      ],
+      "title": "KV preemptions",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "percent"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 65},
+      "id": 29,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "100 * llamacpp:n_tokens_max / 262144", "legendFormat": "% of 256k", "range": true, "refId": "A"}
+      ],
+      "title": "Context usage",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 73},
+      "id": 30,
+      "panels": [],
+      "title": "Prompt cache disk",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "bytes"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 74},
+      "id": 31,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:prompt_cache_disk_bytes", "legendFormat": "disk cache", "range": true, "refId": "A"}
+      ],
+      "title": "Disk cache size",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 0, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 74},
+      "id": 32,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "llamacpp:prompt_cache_disk_files", "legendFormat": "files", "range": true, "refId": "A"}
+      ],
+      "title": "Disk cache files",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 2, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 74},
+      "id": 33,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_cache_disk_saves_total[$__rate_interval])", "legendFormat": "saves/s", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_cache_disk_loads_total[$__rate_interval])", "legendFormat": "loads/s", "range": true, "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_cache_disk_evictions_total[$__rate_interval])", "legendFormat": "evictions/s", "range": true, "refId": "C"}
+      ],
+      "title": "Disk cache operations",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 1, "unit": "Bps"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 82},
+      "id": 34,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_cache_disk_save_bytes_total[$__rate_interval])", "legendFormat": "save", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_cache_disk_load_bytes_total[$__rate_interval])", "legendFormat": "load", "range": true, "refId": "B"}
+      ],
+      "title": "Disk cache throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 3, "unit": "s"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 82},
+      "id": 35,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_cache_disk_load_seconds_total[$__rate_interval]) / clamp_min(rate(llamacpp:prompt_cache_disk_loads_total[$__rate_interval]), 1e-9)", "legendFormat": "load s/op", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_cache_disk_save_seconds_total[$__rate_interval]) / clamp_min(rate(llamacpp:prompt_cache_disk_saves_total[$__rate_interval]), 1e-9)", "legendFormat": "save s/op", "range": true, "refId": "B"}
+      ],
+      "title": "Disk cache time per operation",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"},
+      "fieldConfig": {"defaults": {"decimals": 2, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 82},
+      "id": 36,
+      "options": {
+        "legend": {"displayMode": "table", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "desc"}
+      },
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "edzyobdoyzzeoa"}, "editorMode": "code", "expr": "rate(llamacpp:prompt_cache_disk_skips_total[$__rate_interval])", "legendFormat": "{{reason}}", "range": true, "refId": "A"}
+      ],
+      "title": "Disk cache skipped saves",
       "type": "timeseries"
     }
   ],
   "preload": false,
+  "refresh": "15s",
   "schemaVersion": 41,
-  "tags": [
-    "llama.cpp"
-  ],
-  "templating": {
-    "list": []
+  "tags": ["llama.cpp"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {
+    "refresh_intervals": ["5s", "10s", "15s", "30s", "1m", "5m", "15m", "30m", "1h"],
+    "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "2d", "7d", "30d"]
   },
-  "time": {
-    "from": "now-6h",
-    "to": "now"
-  },
-  "timepicker": {},
   "timezone": "browser",
   "title": "llama.cpp",
   "uid": "llama-cpp"
