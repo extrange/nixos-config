@@ -192,6 +192,12 @@
     group = "Other";
   }
   {
+    name = "llama.cpp (Atlas)";
+    target = "http://atlas:8080/health";
+    module = "http_2xx";
+    group = "Other";
+  }
+  {
     name = "Server (ping)";
     target = "server";
     module = "icmp";

@@ -58,11 +58,11 @@ in
       description = "sops secret containing the OpenCode Go API key.";
     };
 
-    zephyr = {
+    atlas = {
       baseURL = mkOption {
         type = types.str;
-        default = "http://100.99.130.122:8080/v1";
-        description = "OpenAI-compatible endpoint of the `zephyr` server.";
+        default = "http://atlas:8080/v1";
+        description = "OpenAI-compatible endpoint of the `atlas` server.";
       };
 
       modelID = mkOption {
@@ -166,15 +166,15 @@ in
           update = "disable"; # Managed via nix
           providers = {
             "opencode-go".settings.apiKey = "{file:${config.sops.secrets."${cfg.apiKeySecret}".path}}";
-            zephyr = {
-              name = "zephyr";
+            atlas = {
+              name = "atlas";
               package = "@opencode/ai/providers/openai-compatible";
               settings = {
-                baseURL = cfg.zephyr.baseURL;
+                baseURL = cfg.atlas.baseURL;
               };
               models.current = {
-                modelID = cfg.zephyr.modelID;
-                name = cfg.zephyr.modelID;
+                modelID = cfg.atlas.modelID;
+                name = cfg.atlas.modelID;
                 capabilities = {
                   tools = true;
                   input = [
@@ -184,12 +184,12 @@ in
                   output = [ "text" ];
                   reasoning = {
                     supported = true;
-                    effort = cfg.zephyr.effort;
+                    effort = cfg.atlas.effort;
                   };
                 };
                 limit = {
-                  context = cfg.zephyr.context;
-                  output = cfg.zephyr.output;
+                  context = cfg.atlas.context;
+                  output = cfg.atlas.output;
                 };
               };
             };

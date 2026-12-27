@@ -198,6 +198,13 @@ in
         ];
       }
       {
+        job_name = "llama-cpp";
+        metrics_path = "/metrics";
+        # Router mode requires selecting the loaded model instance.
+        params.model = [ "local" ];
+        static_configs = [ { targets = [ "atlas:8080" ]; } ];
+      }
+      {
         job_name = "cadvisor";
         static_configs = [ { targets = [ "server:18080" ]; } ];
       }

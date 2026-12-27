@@ -6,17 +6,18 @@
 
 ## Hosts
 
-| Name     | Purpose                                                                                      | Notes                                                                                |
-| -------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [server] | Runs my homelab (Docker containers), remote NixOS rebuilds, storage, development (`~/repos`) | Decent GPU (12GB VRAM for Frigate, MinerU etc), 64GB ECC RAM, CPU for multicore work |
-| zephyr   | Gaming (via `windows-vm`).                                                                   | Powerful GPU, CPU for gaming, 64 GB non-ECC RAM                                      |
-| desktop  | Portal device.                                                                               |                                                                                      |
-| io       | Logging and uptime monitoring (on VPS).                                                      |                                                                                      |
-| laptop   | Portal device.                                                                               |                                                                                      |
+| Name       | Purpose                                                     | Notes/Requirements                                                                    |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`server`] | Homelab (Docker), remote NixOS rebuilds, storage, `~/repos` | Decent GPU (12GB VRAM for Frigate/Jellyfin etc), 64GB ECC RAM, CPU for multicore work |
+| `atlas`    | Runs llama.cpp router for LLM inference.                    | RTX 4070 Ti SUPER 16GB, Ryzen 7 9800X3D, 32GB RAM                                     |
+| `zephyr`   | Windows gaming host.                                        | Same hardware as `atlas`; booted from the 2TB SSD via the firmware boot menu          |
+| `desktop`  | Portal device.                                              |                                                                                       |
+| `io`       | Logging and uptime monitoring (on VPS).                     |                                                                                       |
+| `laptop`   | Portal device.                                              |                                                                                       |
 
 ## Setting up a new host
 
-> All mobile hosts with SSH access to your server should have encrypted storage (e.g. TPM/Android encryption).
+> All mobile hosts with SSH access to `server` should have encrypted storage (e.g. TPM/Android encryption).
 
 ### Create the config
 
@@ -119,7 +120,7 @@ Setup logins (these can't be declaratively set)
 [reckenrode]: https://github.com/reckenrode/nixos-configs
 [dmadisetti]: https://github.com/dmadisetti/.dots
 [Useful Commands]: useful-commands.md
-[server]: hosts/server/server.md
+[`server`]: hosts/server/server.md
 [nixos-anywhere]: https://github.com/nix-community/nixos-anywhere
 [disko]: https://github.com/nix-community/disko
 [lanzaboote]: https://github.com/nix-community/lanzaboote/blob/master/docs/getting-started/prepare-your-system.md

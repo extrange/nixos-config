@@ -254,7 +254,7 @@ nix eval path:.#nixosConfigurations.desktop.config.system --apply builtins.attrN
 nix eval path:.#checks --apply builtins.attrNames
 
 # Output:
-[ "desktop" "zephyr" ...]
+[ "desktop" "atlas" ...]
 ```
 
 Load a flake into the repl (more info on [nix repl]):

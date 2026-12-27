@@ -2,13 +2,12 @@
 with lib;
 {
   options.allowSsh = {
-    enable = mkEnableOption "SSH access into this machine";
-    forRoot = mkEnableOption "SSH `root` access";
+    enable = mkEnableOption "Allow inbound SSH access into this host";
+    forRoot = mkEnableOption "Whether to also add keys to /etc/ssh/authorized_keys.d/root";
 
-    # These USER keys are added to /etc/ssh/authorized_keys.d/<user name>
     authorizedDeviceKeys = mkOption {
       type = types.listOf types.str;
-      description = "Authorized SSH user keys";
+      description = "Keys to be added to /etc/ssh/authorized_keys.d/${config.userName}";
       default = mapAttrsToList (name: key: "${key} ${name}") config.sshKeys.userKeys;
     };
   };
