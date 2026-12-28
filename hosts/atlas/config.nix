@@ -7,7 +7,10 @@ let
   user = config.userName;
 in
 {
-  allowSsh.enable = true;
+  allowSsh = {
+    enable = true;
+    forRoot = true;
+  };
   zswap = true;
 
   # This host only serves llama.cpp; disable rootless Docker from common/system.nix.
