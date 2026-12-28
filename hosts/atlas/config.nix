@@ -7,16 +7,25 @@ let
   user = config.userName;
 in
 {
+  imports = [
+    ./options/basalt.nix
+    ./options/llama-cpp.nix
+  ];
+
   allowSsh = {
     enable = true;
     forRoot = true;
   };
   zswap = true;
 
-  # Preset from presets.nix to serve under the `local` alias.
+  # One model server at a time (both use port 8080 and the GPU).
+  basalt.enable = true;
+  llamaCpp.enable = false;
+
+  # Preset from llama-presets.nix to serve under the `local` alias.
   llamaCpp.model = "qwen4-35b";
 
-  # This host only serves llama.cpp; disable rootless Docker from common/system.nix.
+  # This host only serves the model server; disable rootless Docker from common/system.nix.
   virtualisation.docker.rootless.enable = lib.mkForce false;
 
   # NVIDIA RTX 4070 Ti SUPER (Ada / sm_89)

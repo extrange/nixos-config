@@ -9,6 +9,7 @@
       dedup-cache-models = true;
     };
 
+    # ~1K pp, 80t/s decode
     nemochonk = {
       hf-repo = "ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF:IQ2_XXS";
 
@@ -40,6 +41,7 @@
       cache-disk-max-size = 20480;
     };
 
+    # 2500t/s pp, 150t/s decode 256k context
     qwen4-35b = {
       hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS";
 
@@ -74,6 +76,7 @@
       jinja = true;
     };
 
+    # ~1.3k pp, 120t/s decode
     muse-glimmer = {
       hf-repo = "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:IQ3_S_RCO";
       spec-draft-hf = "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:Q4_K";

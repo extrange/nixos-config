@@ -1,4 +1,4 @@
-# llama.cpp router serving the selected preset from presets.nix under the
+# llama.cpp router serving the selected preset from llama-presets.nix under the
 # `local` alias, with Prometheus metrics scraped by io (see
 # hosts/io/monitoring.nix). The API is tailnet-only.
 {
@@ -52,6 +52,8 @@ let
 in
 {
   options.llamaCpp = {
+    enable = mkEnableOption "llama.cpp model server";
+
     model = mkOption {
       type = types.enum (filter (name: name != "*") (attrNames cfg.presets));
       default = "qwen4-35b";
@@ -72,29 +74,31 @@ in
     };
   };
 
-  config.services.llama-cpp = {
-    enable = true;
-    package = llama-cpp;
-    settings = {
-      host = "0.0.0.0";
-      port = 8080;
-      metrics = true;
-      models-max = 1;
-      models-preset = "${presetsFile}";
-      log-colors = "on";
-      log-verbosity = 4;
+  config = mkIf cfg.enable {
+    services.llama-cpp = {
+      enable = true;
+      package = llama-cpp;
+      settings = {
+        host = "0.0.0.0";
+        port = 8080;
+        metrics = true;
+        models-max = 1;
+        models-preset = "${presetsFile}";
+        log-colors = "on";
+        log-verbosity = 4;
+      };
     };
-  };
 
-  config.systemd.services.llama-cpp.serviceConfig = {
-    # Keep downloaded model weights in persistent state and the prompt disk
-    # cache in the cache directory. Both are owned by the DynamicUser.
-    Environment = lib.mkForce [ "LLAMA_CACHE=/var/lib/llama-cpp" ];
-    CacheDirectory = lib.mkForce [
-      "llama-cpp"
-      "llama-cpp/prompts"
-    ];
-    # CUDA's driver JIT needs writable+executable mappings.
-    MemoryDenyWriteExecute = lib.mkForce false;
+    systemd.services.llama-cpp.serviceConfig = {
+      # Keep downloaded model weights in persistent state and the prompt disk
+      # cache in the cache directory. Both are owned by the DynamicUser.
+      Environment = lib.mkForce [ "LLAMA_CACHE=/var/lib/llama-cpp" ];
+      CacheDirectory = lib.mkForce [
+        "llama-cpp"
+        "llama-cpp/prompts"
+      ];
+      # CUDA's driver JIT needs writable+executable mappings.
+      MemoryDenyWriteExecute = lib.mkForce false;
+    };
   };
 }
