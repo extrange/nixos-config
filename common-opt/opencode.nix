@@ -74,8 +74,8 @@ in
       effort = mkOption {
         type = types.listOf types.str;
         default = [
+          "off"
           "low"
-          "medium"
           "high"
           "xhigh"
         ];
@@ -84,13 +84,13 @@ in
 
       context = mkOption {
         type = types.int;
-        default = 262144;
+        default = 524288;
         description = "Context window of the model.";
       };
 
       output = mkOption {
         type = types.int;
-        default = 32768;
+        default = 65536;
         description = "Maximum output tokens for the model.";
       };
     };
