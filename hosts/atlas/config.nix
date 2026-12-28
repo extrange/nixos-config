@@ -13,6 +13,9 @@ in
   };
   zswap = true;
 
+  # Preset from presets.nix to serve under the `local` alias.
+  llamaCpp.model = "qwen4-35b";
+
   # This host only serves llama.cpp; disable rootless Docker from common/system.nix.
   virtualisation.docker.rootless.enable = lib.mkForce false;
 

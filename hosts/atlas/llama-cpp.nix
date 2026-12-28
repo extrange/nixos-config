@@ -1,8 +1,32 @@
-# llama.cpp router serving the NemoChonk default preset (plus the previous
-# Muse Glimmer preset for switching), with Prometheus metrics scraped by io
-# (see hosts/io/monitoring.nix). The API is tailnet-only.
-{ pkgs, lib, ... }:
+# llama.cpp router serving the selected preset from presets.nix under the
+# `local` alias, with Prometheus metrics scraped by io (see
+# hosts/io/monitoring.nix). The API is tailnet-only.
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+with lib;
 let
+  cfg = config.llamaCpp;
+
+  # Expose the selected preset under the `local` alias and ignore any
+  # hand-written alias in the presets.
+  renderedPresets = mapAttrs (
+    name: preset:
+    removeAttrs preset [ "alias" ] // optionalAttrs (name == cfg.model) { alias = "local"; }
+  ) cfg.presets;
+
+  presetsFile = pkgs.writeText "llama-cpp-presets.ini" (
+    "version = 1\n\n"
+    + generators.toINI {
+      mkKeyValue = generators.mkKeyValueDefault {
+        mkValueString = value: if isBool value then boolToString value else toString value;
+      } " = ";
+    } renderedPresets
+  );
+
   # nixos-unstable currently has llama-cpp 1.1.1; use upstream b13709 (same
   # build as extrange/llm-config). v1.2.0 does not support the Muse Glimmer
   # projector or preset cache-disk options.
@@ -27,7 +51,28 @@ let
   };
 in
 {
-  services.llama-cpp = {
+  options.llamaCpp = {
+    model = mkOption {
+      type = types.enum (filter (name: name != "*") (attrNames cfg.presets));
+      default = "qwen4-35b";
+      description = "Preset from `llamaCpp.presets` to expose under the `local` alias.";
+    };
+
+    presets = mkOption {
+      type = types.attrsOf (
+        types.attrsOf (
+          types.oneOf [
+            types.str
+            types.int
+            types.bool
+          ]
+        )
+      );
+      description = "llama-server router presets, keyed by section name.";
+    };
+  };
+
+  config.services.llama-cpp = {
     enable = true;
     package = llama-cpp;
     settings = {
@@ -35,13 +80,13 @@ in
       port = 8080;
       metrics = true;
       models-max = 1;
-      models-preset = "${./presets.ini}";
+      models-preset = "${presetsFile}";
       log-colors = "on";
       log-verbosity = 4;
     };
   };
 
-  systemd.services.llama-cpp.serviceConfig = {
+  config.systemd.services.llama-cpp.serviceConfig = {
     # Keep downloaded model weights in persistent state and the prompt disk
     # cache in the cache directory. Both are owned by the DynamicUser.
     Environment = lib.mkForce [ "LLAMA_CACHE=/var/lib/llama-cpp" ];
