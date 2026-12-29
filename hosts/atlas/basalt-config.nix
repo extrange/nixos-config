@@ -59,7 +59,7 @@
           max-context = 768 * 1024;
           kv = "int8";
           vision = "dynamic";
-          spec = 4;
+          spec = 8;
           fit-max-tokens = true;
           reasoning-effort = "xhigh";
           temperature = 1.0;
