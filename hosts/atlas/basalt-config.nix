@@ -50,16 +50,16 @@
     #     Basalt, with speculative decoding:    ~200 tok/s
     # - Prefill: Qwen4-specific kernels and dynamic micro-batching,
     #   versus llama.cpp's fixed batch sizing.
-    qwen4 = {
+    qwen4-35b = {
       version = 2;
       models = [
         {
           model = "/var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt";
           alias = "local";
-          max-context = 524288;
+          max-context = 768 * 1024;
           kv = "int8";
           vision = "dynamic";
-          spec = 8;
+          spec = 4;
           fit-max-tokens = true;
           reasoning-effort = "xhigh";
           temperature = 1.0;

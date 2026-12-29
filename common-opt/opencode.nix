@@ -84,13 +84,13 @@ in
 
       context = mkOption {
         type = types.int;
-        default = 524288;
+        default = 1024 * 768;
         description = "Context window of the model.";
       };
 
       output = mkOption {
         type = types.int;
-        default = 65536;
+        default = 1024 * 64;
         description = "Maximum output tokens for the model.";
       };
     };

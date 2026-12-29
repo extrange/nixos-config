@@ -20,7 +20,7 @@ in
 
   # One model server at a time (both use port 8080 and the GPU).
   basalt.enable = true;
-  basalt.config = "qwen38";
+  basalt.config = "qwen4-35b";
   llamaCpp.enable = false;
 
   # Preset from llama-presets.nix to serve under the `local` alias.
