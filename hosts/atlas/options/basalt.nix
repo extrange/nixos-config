@@ -99,6 +99,13 @@ in
   options.basalt = {
     enable = lib.mkEnableOption "Basalt-Ada model server";
 
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = basaltAda;
+      readOnly = true;
+      description = "Basalt-Ada package (exposed for the llm-bench runtime helper).";
+    };
+
     config = lib.mkOption {
       type = lib.types.str;
       description = "Name of the entry in `basalt.configs` to serve.";

@@ -10,6 +10,7 @@ in
   imports = [
     ./options/basalt.nix
     ./options/llama-cpp.nix
+    ./options/llm-bench-agent.nix
   ];
 
   allowSsh = {
@@ -37,6 +38,9 @@ in
     open = true;
     nvidiaSettings = false;
   };
+
+  # Runtime model swaps for the llm-bench app (tailnet only, bearer token).
+  llmBenchAgent.enable = true;
 
   # llama.cpp API and Prometheus metrics are only exposed over Tailscale.
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 8080 ];

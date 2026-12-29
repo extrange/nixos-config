@@ -54,6 +54,13 @@ in
   options.llamaCpp = {
     enable = mkEnableOption "llama.cpp model server";
 
+    package = mkOption {
+      type = types.package;
+      default = llama-cpp;
+      readOnly = true;
+      description = "llama.cpp package (exposed for the llm-bench runtime helper).";
+    };
+
     model = mkOption {
       type = types.enum (filter (name: name != "*") (attrNames cfg.presets));
       default = "qwen4-35b";
@@ -77,7 +84,7 @@ in
   config = mkIf cfg.enable {
     services.llama-cpp = {
       enable = true;
-      package = llama-cpp;
+      package = cfg.package;
       settings = {
         host = "0.0.0.0";
         port = 8080;
