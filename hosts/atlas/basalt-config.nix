@@ -75,7 +75,7 @@
         resident-experts = true;
         resident-budget-gib = 12;
         expert-profile-save = "/var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.prof";
-        conversation-cache-mib = 4096;
+        conversation-cache-mib = 8192;
         conversation-cache-disk-mib = 32768;
       };
       server = {
