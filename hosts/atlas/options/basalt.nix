@@ -91,15 +91,22 @@ let
     '';
   };
 
-  basaltConfigFile = pkgs.writeText "basalt-config.json" (builtins.toJSON config.basalt.settings);
+  basaltConfigFile = pkgs.writeText "basalt-config.json" (
+    builtins.toJSON config.basalt.configs.${config.basalt.config}
+  );
 in
 {
   options.basalt = {
     enable = lib.mkEnableOption "Basalt-Ada model server";
 
-    settings = lib.mkOption {
-      type = lib.types.attrsOf lib.types.anything;
-      description = "Basalt-Ada JSON configuration, set in basalt-config.nix.";
+    config = lib.mkOption {
+      type = lib.types.str;
+      description = "Name of the entry in `basalt.configs` to serve.";
+    };
+
+    configs = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything);
+      description = "Named Basalt-Ada JSON configurations, set in basalt-config.nix.";
     };
   };
 
@@ -109,6 +116,10 @@ in
         {
           assertion = !(config.basalt.enable && config.llamaCpp.enable);
           message = "Only one of `basalt.enable` and `llamaCpp.enable` can be enabled on atlas (both use port 8080 and the GPU).";
+        }
+        {
+          assertion = !config.basalt.enable || builtins.hasAttr config.basalt.config config.basalt.configs;
+          message = "`basalt.config` must name an entry in `basalt.configs`.";
         }
       ];
     }

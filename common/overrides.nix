@@ -13,16 +13,20 @@
         '';
       });
 
-      # nixpkgs' SANE module now requires every extra backend to declare
-      # `passthru.saneBackendNames`; upstream brscan4 does not set it yet, so
-      # `hardware.sane.brscan4.enable` throws at evaluation. Drop once the
-      # package provides it (see "$out/etc/sane.d/dll.conf" -> "brother4").
-      brscan4 = prev.brscan4.overrideAttrs (old: {
-        passthru = (old.passthru or { }) // {
-          saneBackendNames = [ "brother4" ];
-        };
-      });
+      # Once nixos-unstable shows up here, remove
+      # https://github.com/NixOS/nixpkgs/branch_commits/b9fded5adffd78a0c116071cf4d4fa38a2a6e210
+      python3Packages = prev.python3Packages.overrideScope (
+        _self: super: {
+          hid-parser = super.hid-parser.overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace pyproject.toml \
+                --replace-fail "'flit_core >=3.2,<4'" "'flit_core'"
+            '';
+          });
+        }
+      );
     })
+
   ];
 
 }
