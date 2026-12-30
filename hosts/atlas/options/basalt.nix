@@ -74,9 +74,10 @@ let
       printf 'home = %s/bin\nimplementation = CPython\nversion_info = 3.13\n' "${pythonEnv}" \
         > "$out/share/basalt-ada/.venv/pyvenv.cfg"
 
+      # Basalt loads FFmpeg's shared libraries at runtime for video input.
       cat > "$out/bin/basalt" <<'EOF'
       #!@shell@
-      export LD_LIBRARY_PATH="/run/opengl-driver/lib:@cublas@/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      export LD_LIBRARY_PATH="/run/opengl-driver/lib:@cublas@/lib:@ffmpeg@/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       export PYTHONPATH="@out@/share/basalt-ada''${PYTHONPATH:+:$PYTHONPATH}"
       export PYTHONDONTWRITEBYTECODE=1
       exec "@out@/share/basalt-ada/bin/basalt" "$@"
@@ -84,6 +85,7 @@ let
       substituteInPlace "$out/bin/basalt" \
         --replace-fail "@shell@" "${pkgs.runtimeShell}" \
         --replace-fail "@cublas@" "${pkgs.cudaPackages.libcublas.lib}" \
+        --replace-fail "@ffmpeg@" "${pkgs.ffmpeg.lib}" \
         --replace-fail "@out@" "$out"
       chmod +x "$out/bin/basalt"
 
