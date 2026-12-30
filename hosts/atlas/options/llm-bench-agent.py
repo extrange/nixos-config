@@ -95,6 +95,37 @@ def _model_health() -> tuple[bool, dict[str, Any]]:
     return True, effective
 
 
+def _effective_models(effective: dict[str, Any]) -> list[dict[str, Any]]:
+    data = effective.get("data") if isinstance(effective, dict) else None
+    if not isinstance(data, list):
+        return []
+    return [item for item in data if isinstance(item, dict)]
+
+
+def _model_loaded(effective: dict[str, Any]) -> bool:
+    models = _effective_models(effective)
+    if not models:
+        return False
+    for model in models:
+        status = model.get("status") if isinstance(model.get("status"), dict) else {}
+        if status.get("failed"):
+            return False
+        if status.get("value") != "loaded":
+            return False
+    return True
+
+
+def _model_failure(effective: dict[str, Any]) -> str:
+    for model in _effective_models(effective):
+        status = model.get("status") if isinstance(model.get("status"), dict) else {}
+        if status.get("failed"):
+            return (
+                f"model failed to load (exit_code={status.get('exit_code')}, "
+                f"status={status.get('value')})"
+            )
+    return ""
+
+
 def _gpu_info() -> dict[str, Any]:
     exe = shutil.which("nvidia-smi") or NVIDIA_SMI
     info: dict[str, Any] = {}
@@ -145,7 +176,8 @@ def _unit_status(name: str) -> str:
 
 def status() -> dict[str, Any]:
     active = _active()
-    ready, effective = _model_health()
+    healthy, effective = _model_health()
+    ready = healthy and _model_loaded(effective)
     return {
         "ok": True,
         "model_ready": ready,
@@ -165,7 +197,10 @@ def status() -> dict[str, Any]:
 
 def _stop_units() -> None:
     units = (MODEL_UNIT, *DEFAULT_UNITS)
-    results = _run(["systemctl", "stop", *units], timeout=60)
+    # Stop each unit independently: a unit that is not installed (for example
+    # llama-cpp.service on a Basalt-only host) must not abort stopping the
+    # other units in the same systemctl transaction.
+    results = {unit: _run(["systemctl", "stop", unit], timeout=60) for unit in units}
     _run(["systemctl", "reset-failed", *units], timeout=15)
     # Wait until the managed units are down and port 8080 is no longer
     # answering. If something outside these units still owns the port, fail
@@ -184,15 +219,23 @@ def _stop_units() -> None:
         time.sleep(0.5)
     code, _ = _http_get("/health", timeout=1.0)
     unit_states = {unit: _unit_status(unit) for unit in units}
+    stop_rcs = {unit: res.returncode for unit, res in results.items()}
     raise RuntimeError(
         "could not stop the model server before applying recipe "
-        f"(stop rc={results.returncode}, units={unit_states}, port8080_health={code})"
+        f"(stop rc={stop_rcs}, units={unit_states}, port8080_health={code})"
     )
 
 
-def _render_llama_preset(preset: dict[str, Any]) -> str:
+def _render_llama_preset(preset: dict[str, Any], cache_disk_dir: Path) -> str:
     if "preset" in preset and isinstance(preset["preset"], dict):
-        preset = preset["preset"]
+        preset = dict(preset["preset"])
+    else:
+        preset = dict(preset)
+    # llama-server runs as llm-bench-model, which cannot traverse the default
+    # service's private /var/cache/llama-cpp tree. Keep prompt disk caching
+    # enabled but point it at the helper-owned writable directory.
+    if "cache-disk" in preset:
+        preset["cache-disk"] = str(cache_disk_dir)
     lines = [
         "version = 1",
         "",
@@ -284,9 +327,12 @@ def _wait_ready(state: str, timeout_s: float | None = None) -> bool:
             time.sleep(0.5)
             if _unit_status(MODEL_UNIT) in {"failed", "inactive", "dead"}:
                 return False
-        ready, _ = _model_health()
-        if ready:
-            return True
+        healthy, effective = _model_health()
+        if healthy:
+            if _model_failure(effective):
+                return False
+            if _model_loaded(effective):
+                return True
         time.sleep(1.0)
     return False
 
@@ -301,6 +347,12 @@ def apply_recipe(body: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("payload must be a JSON object")
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     LLAMA_DIR.mkdir(parents=True, exist_ok=True)
+    prompt_cache = LLAMA_DIR / "prompts"
+    prompt_cache.mkdir(parents=True, exist_ok=True)
+    try:
+        shutil.chown(prompt_cache, user="llm-bench-model", group="llm-bench-model")
+    except (LookupError, OSError):
+        pass
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     digest = hashlib.sha256(engine.encode() + b"\0" + canonical).hexdigest()
     if engine == "basalt":
@@ -308,7 +360,7 @@ def apply_recipe(body: dict[str, Any]) -> dict[str, Any]:
         _json_dump(path, payload)
     else:
         path = CONFIG_DIR / f"llama-{digest[:16]}.ini"
-        path.write_text(_render_llama_preset(payload))
+        path.write_text(_render_llama_preset(payload, prompt_cache))
         os.chmod(path, 0o644)
     state = {
         "recipe_id": recipe_id,
@@ -327,9 +379,11 @@ def apply_recipe(body: dict[str, Any]) -> dict[str, Any]:
         ready = _wait_ready(engine)
         if not ready:
             unit_state = _unit_status(MODEL_UNIT)
-            code, _ = _model_health()
+            code, effective = _model_health()
+            failure = _model_failure(effective)
+            detail = failure or f"health={code}"
             raise RuntimeError(
-                f"model did not become ready (unit={unit_state}, health={code})"
+                f"model did not become ready (unit={unit_state}, {detail})"
             )
         final = status()
         final["ok"] = True
